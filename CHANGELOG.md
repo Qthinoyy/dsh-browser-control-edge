@@ -1,0 +1,92 @@
+# 变更记录
+
+本文件是**上架用的简明版本记录**（面向插件市场/详情页）；3.6.x 的逐条技术细节、缺陷复现与实测数据见 [CHANGELOG-3.6.x.md](./CHANGELOG-3.6.x.md)，安全说明见该文件第 5 节。
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
+
+## [3.7.1] — 2026-12-11
+
+### 修复
+- **`execFile` 导入回归**：3.7.0 剥离内网工具时误删了 `execFile` 的 import，`edge_dom_wake` 的恢复路径（Edge 未运行时自动拉起）恒失败并回「恢复过程出错」。已恢复。
+- **命名残留**：bundle patch 的 entry id 与 `ctx.effect` 标签 `edge-iot-system-menu` → `edge-browser-control-edge`（只影响配置键/日志，不影响工具）。
+- **工具描述与参数示例去业务化**：`edge_select_option` 的「IoT 后台 / Pad型号」、`edge_click_row_button` 的「灰度」、`edge_find_*` 的「SKU号段」示例改为通用文案。
+- **UIA 脚本去业务写死**：`dropdown.ps1` 不再用 `'SKU号段'` 文本特征判定下拉是否展开/找首个选项（改按控件类型判定，仍支持显式 marker）；`table-read.ps1` 去掉 iot 专用表头组过滤。
+- 死代码清理：`index.js` 的 `busy`、`dom-tools.js` 的 4 个未用表达式常量、`dom-bridge.js` 的 `waiter` 对象。
+
+### 文档
+- DETAIL：删掉已剥离的 `iot-search.ps1` 引用；请求体上限 1 MB → **32 MB**；0.7.5/0.7.6 加固归属修正；补齐 18 个 UIA 工具全名与 `host_permissions` 说明；测试章节补 `shot-scope.test.mjs`。
+- INSTALL：扩展版本字段门槛 `<0.7.6` → `<0.7.5`；`EVENT_TIMEOUT` 归因修正（插件侧 10 秒事件缓存）；上架材料清单补 locale 与 PRD。
+- PRD：补 **L0+**（两处 `ZERO-FOCUS-EXCEPTION`）分级。
+- SKILL：工具表补全（`edge_click_row`、DOM 19 个）；白名单统一为 7 个根。
+- 冒烟测试新增「内网残留守卫 / 文档与工具计数自检 / `execFile` 导入守卫」。
+
+## [3.7.0] — 2026-12-11
+
+### 变更（工具面收缩，公开包不再含内网内容）
+- **内网专用工具剥离**：`edge_search_iot_attribute`（IoT 后台「系统属性」搜索）与 `edge_read_iot_system_menu`（「系统」菜单探测）连同 `iot-search.ps1` / `iot-system.ps1` 移到独立内网补充包 `@local/dsh-edge-iot-tools`（私有、不随通用包分发）。通用包 UIA 工具 20 → **18 个**。
+- **业务文案中性化**：健康检查按钮正则、`edge_dom_parallel` 说明、README/DETAIL/PRD/SKILL 中涉及具体业务系统（学习包、明道云、IoT 后台）的描述改为通用表述；`edge_row_url` 描述改为"行详情深链"。
+- 通用包内不再出现任何内网域名或业务名词。
+
+### 迁移
+- 原先依赖那两个工具的技能/脚本：额外安装 `@local/dsh-edge-iot-tools`（`install_bundle` 传目录路径）即可，工具名与参数不变。
+
+## [3.6.9] — 2026-12-11
+
+### 修复
+- **桥接请求体上限 1 MB → 32 MB**（`/result`、`/call`、`/event`）。此前超过 1 MB 的结果会被 413 静默丢弃，表现为 15~20 s 的假超时：大截图（PNG 约 >750 KB）、`edge_dom_eval_file`/eval 返回大值都会中招。
+- **扩展 0.7.6**：结果回传失败（413/网络错误）时补发一条 `RESULT_TOO_LARGE` / `RESULT_POST_FAILED` 说明，宿主不再白等到超时；版本号可在 `edge_dom_ping` 末尾看到。
+- **`edge_dom_eval_file` 不再吞掉桥接错误**：`tabId` 不存在等错误原先打印字面量 `null`，现在如实报"没有匹配的标签页 / 桥接调用失败"。
+- **点击重复提交收紧**：`trusted:"true"` 的点击在 `waitFor` 没等到结果时**不再补点第二次**（原先会重新定位再点一次）；`waitUrlChange` 的表单提交兜底改为显式 `submitFallback:"true"` 才执行。
+
+### 变更
+- `edge_dom_batch` 的 `click` 步新增 `submitFallback` 参数（默认关闭）。
+- 冒烟测试新增体积上限、扩展回传兜底、eval_file 错误通道、重复点击回归检查（现共 14 项）。
+- **升级后请新开一个会话**：DSH 会话创建时绑定工具实现，重装插件后旧会话可能仍持有旧模块，表现为 `edge_dom_batch`/`edge_dom_shot` 报 `sandboxPolicy` inactive context 或 `BRIDGE_TIMEOUT`（其它工具正常），新会话立即恢复。
+
+## [3.6.8] — 2026-12-11
+
+首个按**上架标准**整理的版本。功能与 3.6.7 一致，补齐市场要求的合规与文档材料，并吸收一轮全量自查的修复。
+
+### 新增（上架材料）
+- `LICENSE`（MIT）与 `package.json` 的 `license` 字段。
+- 本文件 `CHANGELOG.md`。
+- `docs/DETAIL.md`：架构、零焦点设计、安全模型、工具清单、兼容性与验收基线。
+- `docs/preview.svg`：640×300 市场详情图。
+- `test/`：`node --test` 冒烟用例（包清单/许可/版本一致性/模块导出/文档存在性/零焦点回归）。
+
+### 修复（3.6.8 自查，详见 CHANGELOG-3.6.x.md 第 0A 节）
+- 写操作不再被自动重发；点击不再可能点两次；真实鼠标点击不再抢焦点（移除 `Page.bringToFront`）。
+- 零焦点口径写准：自绘下拉展开与原生文件上传两处需要**短暂切前台标签**，已在代码标注 `ZERO-FOCUS-EXCEPTION`、在 `docs/DETAIL.md` 说明，并由冒烟测试锁定（新增 `Page.bringToFront` 会直接失败）。
+- `test/` 覆盖零焦点、`#tab:` 定位翻译、导航三层校验、包清单/许可证/版本一致性等 12 项。
+- `tabId` 全工具可用；`tabId` 与 `urlContains` 冲突、非数字 `tabId` 均明确报错。
+- **导航不再空转**：`#tab:<id>` 定位串统一翻译，`Page.navigate` 增加三层校验（桥接错误、`errorText`、落点核对）。
+- 页面异常 / `null` 不再伪装成成功；桥接业务错误原样上抛。
+- `edge_dom_batch` 参数与语义修正（`healthCheck`/`appIdle`、必填校验、步骤超时停批、`autoRecover` 不重放已完成写步）。
+- 抓包、截图、`edge_dom_eval_file`、桥接健壮性与扩展 0.7.5 的多处加固。
+
+### 变更
+- `edge_dom_ping` 结果末尾打印扩展版本（`扩展版本：0.7.5`），可直接判断扩展是否已重载。
+- 分发定位由"仅内部分发"改为"可直接在市场安装，同时保留 tgz / 私有 registry 分发"。
+- 包名由私有 scope 改为公开 scope：`@ouyangqiusheng/dsh-browser-control-edge`（`cordis.patch.yml`、技能文档、PRD 已同步）。
+- 补公开发布元数据：`author` / `repository` / `homepage` / `keywords`（含 `dsh-plugin`、`deepseek-harness`）。
+- `engines` 放宽：`dsh: ">=0.2.2-rc.5 <0.3.0"`、`node: ">=22"`。
+
+## [3.6.7] — 2026-12-03
+- 修 3.6.5 / 3.6.6 引入的两个真实缺陷：缩放截图后页面视口被压坏（现截完自动复原）；重放一条本来就失败的请求会输出假成功。
+- 截图 `tabId` 报错文案、crop 越界、无记录文案、`url` 别名、`maxWidth/maxHeight` 下限等一批小问题。
+
+## [3.6.6] — 2026-12-03
+- 新增页面级抓包：`edge_dom_requests`（列表 + `detail`）、`edge_dom_request_detail`、`edge_dom_replay`；跟踪器 v2 记录请求头/响应头/响应体（文本类 ≤6000 字符，超长标记截断）。
+- 非 GET/HEAD 重放必须 `allowWrite:"true"`。
+
+## [3.6.5] — 2026-12-03
+- 新增 `edge_dom_shot`：可视区 / 元素 / 区域 / 整页截图，走 `Page.captureScreenshot`，全程零焦点。
+
+## [3.6.4] — 2026-12-02
+- 打包与版本差异文档；`edge_dom_*` 工具补齐 `tabId` 定位、参数校验与错误文案。
+
+## [3.6.0] — 2026-11-30
+- DOM 工具族成型：点击 / 填写 / 下拉 / 上传 / 等待 / 批量 / 并行 / 开页 / 关页，全部通过 `chrome.debugger` 在后台标签执行，不激活窗口。
+
+## [3.1.6] — 2026-11-25
+- 基线版本：20 个 `edge_*` UIA 工具 + `edge-browser-ops` 技能。

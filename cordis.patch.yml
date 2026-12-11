@@ -1,0 +1,11 @@
+- insert:
+    - id: edge-browser-control-edge
+      name: '@ouyangqiusheng/dsh-browser-control-edge'
+    - id: browser-use
+      name: '@deepseek-ai/dsh-browser-use'
+    - id: browser-use-playwright-mcp
+      name: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp'
+      config:
+        mode: launch
+        headless: false
+        executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'

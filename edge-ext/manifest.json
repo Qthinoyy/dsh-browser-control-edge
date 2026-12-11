@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "DSH Edge Bridge",
+  "version": "0.7.6",
+  "description": "Bridges DSH automation to this Edge profile so pages can be driven without stealing focus.",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "alarms",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "minimum_chrome_version": "120"
+}

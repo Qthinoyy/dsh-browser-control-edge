@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Edge 浏览器控制：在已登录的日常 Edge 上零焦点操作网页">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#111c2e"/>
+      <stop offset="100%" stop-color="#16263d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#172033"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="300" fill="url(#bg)"/>
+  <g opacity="0.16" stroke="#38bdf8" stroke-width="1">
+    <path d="M0 60 H640"/>
+    <path d="M0 120 H640"/>
+    <path d="M0 180 H640"/>
+    <path d="M0 240 H640"/>
+  </g>
+
+  <g font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+    <rect x="28" y="24" width="74" height="22" rx="11" fill="url(#chip)" stroke="#334155"/>
+    <text x="65" y="39" fill="#7dd3fc" font-size="11" text-anchor="middle">DSH 插件</text>
+
+    <text x="30" y="88" fill="#f8fafc" font-size="30" font-weight="700">Edge 浏览器控制</text>
+    <text x="30" y="118" fill="url(#accent)" font-size="15" font-weight="600">在真实已登录的 Edge 上操作网页，全程零焦点</text>
+    <text x="30" y="144" fill="#94a3b8" font-size="13">自绘控件 · 文件上传 · 截图 · 抓包 · 批量步骤，一次调用跑完</text>
+
+    <g>
+      <rect x="30" y="162" width="112" height="30" rx="8" fill="url(#chip)" stroke="#2c3e57"/>
+      <text x="86" y="182" fill="#e2e8f0" font-size="13" text-anchor="middle">18 个 UIA 工具</text>
+
+      <rect x="150" y="162" width="112" height="30" rx="8" fill="url(#chip)" stroke="#2c3e57"/>
+      <text x="206" y="182" fill="#e2e8f0" font-size="13" text-anchor="middle">19 个 DOM 工具</text>
+
+      <rect x="270" y="162" width="86" height="30" rx="8" fill="url(#chip)" stroke="#2c3e57"/>
+      <text x="313" y="182" fill="#7dd3fc" font-size="13" text-anchor="middle">零焦点</text>
+    </g>
+
+    <text x="30" y="232" fill="#64748b" font-size="12">Windows · Edge 120+ · DSH 0.2.2-rc.5 · 自带 edge-browser-ops 技能</text>
+    <text x="30" y="256" fill="#475569" font-size="11">扩展随包分发，需在 edge://extensions 手动加载一次（无商店渠道）</text>
+
+    <g transform="translate(376,58)">
+      <rect x="0" y="0" width="234" height="170" rx="12" fill="#0b1220" stroke="#2c3e57"/>
+      <rect x="0" y="0" width="234" height="26" rx="12" fill="#12203a"/>
+      <rect x="0" y="14" width="234" height="12" fill="#12203a"/>
+      <circle cx="16" cy="13" r="3.6" fill="#ef4444" opacity="0.75"/>
+      <circle cx="29" cy="13" r="3.6" fill="#f59e0b" opacity="0.75"/>
+      <circle cx="42" cy="13" r="3.6" fill="#22c55e" opacity="0.75"/>
+      <rect x="60" y="8" width="150" height="11" rx="5.5" fill="#1b2b46"/>
+
+      <rect x="16" y="42" width="84" height="9" rx="4.5" fill="#334155"/>
+      <rect x="16" y="60" width="150" height="7" rx="3.5" fill="#26364f"/>
+      <rect x="16" y="74" width="128" height="7" rx="3.5" fill="#26364f"/>
+      <rect x="16" y="88" width="140" height="7" rx="3.5" fill="#26364f"/>
+
+      <rect x="16" y="108" width="86" height="26" rx="7" fill="url(#accent)" opacity="0.92"/>
+      <text x="59" y="125" fill="#0b1220" font-size="12" font-weight="700" text-anchor="middle">点击 / 填写</text>
+
+      <rect x="112" y="108" width="86" height="26" rx="7" fill="#1b2b46" stroke="#3b5170"/>
+      <text x="155" y="125" fill="#cbd5e1" font-size="12" text-anchor="middle">上传 / 截图</text>
+
+      <rect x="16" y="144" width="188" height="8" rx="4" fill="#1b2b46"/>
+
+      <g transform="translate(178,116)">
+        <path d="M0 0 l0 26 l7 -7 l5 11 l6 -3 l-5 -11 l10 -1 z" fill="#f8fafc" stroke="#0b1220" stroke-width="1.4"/>
+      </g>
+    </g>
+  </g>
+</svg>
