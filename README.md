@@ -23,12 +23,22 @@
 | `edge_row_url` | 读表格第 N 行记录 ID 与 URL（含 `/row/<id>` 这类行详情深链） |
 | `edge_select_option` | 原生 select / ARIA 列表框选择 |
 
+![Edge 浏览器控制](assets/screenshot-1.png)
+
 ## 安装
 
-产物是 npm 打包的 bundle（`.tgz`）。在 DSH 里用 `plugin_manager`：
+三个渠道，任选其一：
 
-- `action: install_bundle`，`target` 指向本 `.tgz` 的绝对路径（也支持解压后的目录）。
+| 渠道 | 做法 |
+|---|---|
+| DSH 插件市场 | 搜 `Edge 浏览器控制` / `dsh-browser-control-edge`，一键安装（走 npm） |
+| npm | `plugin_manager` → `install_bundle`，`target` 填包名 `@ouyangqiusheng/dsh-browser-control-edge` |
+| 本地 `.tgz` | `install_bundle`，`target` 指向 `.tgz` 绝对路径（也支持解压后的目录） |
+
 - 安装后重启 DSH 或等 HMR；替换已安装的旧版本需要重启才能加载新的 JavaScript 模块代次。
+- **无论哪个渠道，随包的 Edge 扩展都要手动加载一次**（见 `INSTALL.md` 第二节）；浏览器扩展商店没有这个包。
+
+许可：MIT。变更记录见 `CHANGELOG.md`，设计与实现细节见 `docs/DETAIL.md`，发布流程见 `PUBLISH.md`。
 
 ## 先决条件
 

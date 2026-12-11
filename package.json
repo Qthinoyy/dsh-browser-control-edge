@@ -34,6 +34,7 @@
     "CHANGELOG-3.6.x.md",
     "LICENSE",
     "icon.svg",
+    "assets/",
     "index.js",
     "dom-tools.js",
     "dom-bridge.js",

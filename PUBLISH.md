@@ -1,0 +1,135 @@
+# 上架操作手册（dsh-browser-control-edge）
+
+> 结论先行：**DSH 没有"提交给官方审核进内置商店"的通道**。真实可用的只有社区目录
+> `awesome-dsh-plugin`（dshmarket 插件读取的 `plugins.json` 就来自它）。本文件把该做的事写死成步骤。
+
+## 0. 当前状态（2026-12-11）
+
+| 项 | 状态 |
+|---|---|
+| 插件版本 / 扩展版本 | 3.7.1 / 0.7.6 |
+| `plugin_audit` | 34/34 通过，0 阻塞 0 建议 |
+| `node --test` | 23/23 通过 |
+| 本地 git 仓库 | ✅ 已初始化（`main`），首个提交 `b4833e7`，30 个文件 |
+| GitHub 仓库 | ❌ 不存在（`api.github.com/repos/Qthinoyy/dsh-browser-control-edge` → 404） |
+| npm 包 | ❌ 未发布（`registry.npmjs.org/@ouyangqiusheng%2Fdsh-browser-control-edge` → 404） |
+| 市场位图资源 | `assets/icon-180.png`、`assets/screenshot-1.png`（见第 2 节） |
+| 目录条目 | 已备好：`D:\agentWork\_listing\awesome-dsh-plugin-entry.yml` |
+
+## 1. 为什么必须发 npm（或 GitHub Release tgz）
+
+`dshmarket/lib/catalogs.js:595` 决定了市场"一键安装"的目标：
+
+```js
+install: typeof entry.install === 'string' && entry.install !== ''
+  ? entry.install : npm ?? name
+```
+
+条目不写 `install` 时，市场用**包名**当安装目标 → 只有 npm 上真有这个包才能装。
+所以三个选择：
+
+1. **npm 公开发布（推荐）**：市场一键装、有版本号与下载量、`repository` 自动关联回仓库。
+2. GitHub Release 放 `.tgz`，条目里写 `tarball:`（市场装这个 tgz）。不发 npm 也能装，但没有版本/下载量展示。
+3. 两者都不做：条目能收录，但用户点安装会失败。**不要这样。**
+
+## 2. 素材（仓库内，必须以 GitHub raw 提供）
+
+| 文件 | 用途 | 要求 |
+|---|---|---|
+| `assets/icon-180.png` | 条目 `icon`、市场卡片 | **位图**（SVG 不收），约 180×180 |
+| `assets/screenshot-1.png` | 详情页截图 | 位图，建议 640×300 或 1280×600 |
+| `screenshots.json` | 声明截图 | `["assets/screenshot-1.png"]`，1–8 张，相对路径、不以 `/` 开头、不含 `..` |
+
+条目里的 icon 必须是 raw 链接：
+`https://raw.githubusercontent.com/Qthinoyy/dsh-browser-control-edge/main/assets/icon-180.png`
+
+## 3. 硬门槛（不满足会被 CI 打回）
+
+| 门槛 | 我们的情况 |
+|---|---|
+| `package.json` 声明 `dsh.bundle.patch` | ✅ `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` |
+| 仓库根有 `cordis.patch.yml`，形如 `- insert: [{id, name}]` | ✅ |
+| **仓库创建满 1 天** | ⏳ 建仓后等满 24 小时才能过 CI |
+| 仓库加 topic `dsh-plugin` | 待建仓后设置 |
+| 描述只写功能、无营销词、与代码逐条核对 | ✅ 见第 5 节文案 |
+| 非纯聚合包、依赖指向上游 | ✅ 依赖是 DSH 自家可选 bundle，指向上游 |
+| 一个 PR ≤ 3 条 | 我们只 1 条 |
+| 不改 README、不加注释、不写 `npm:` 字段 | 条目按模板只写 url/name/category/description/icon |
+| 描述含 `": "` 必须加引号 | 已避免冒号 |
+
+## 4. 执行步骤
+
+### 4.1 建仓并推送（需要你的 GitHub 凭据）
+
+```bash
+cd /d/agentWork/dsh-browser-control-edge
+# 仓库已在本地初始化并提交；下面只加远端
+git remote add origin https://github.com/Qthinoyy/dsh-browser-control-edge.git
+git push -u origin main
+```
+
+建仓后要在 GitHub 网页上（或 API）设置：
+
+- **Description**：`Drive your everyday signed-in Edge from DSH: read, click, fill, upload, screenshot, capture network — background tabs first.`
+- **Topics**：`dsh-plugin`（必须）、`browser`、`edge`、`cdp`、`automation`、`windows`
+- 关掉 Issues/Wiki（可选）
+
+### 4.2 npm 发布（需要你的 npm token，`~/.npmrc` 已有）
+
+```bash
+cd /d/agentWork/dsh-browser-control-edge
+NODE=C:/Users/qthin/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node.exe
+PNPM=C:/Users/qthin/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/pnpm/bin/pnpm.mjs
+# 先干跑，确认内容与 tag
+"$NODE" "$PNPM" publish --access public --tag latest --dry-run
+# 确认无误再真发
+"$NODE" "$PNPM" publish --access public --tag latest
+```
+
+发布后核对：`https://registry.npmjs.org/@ouyangqiusheng%2Fdsh-browser-control-edge`
+（`repository` 必须指回第 4.1 的仓库，市场才会把 npm 包与条目关联。）
+
+> 若选择"不发 npm"路线：在 GitHub 打 tag `v3.7.1` 并上传 `ouyangqiusheng-dsh-browser-control-edge-3.7.1.tgz`
+> 为 Release 资产，然后在条目里加 `tarball: https://github.com/Qthinoyy/dsh-browser-control-edge/releases/download/v3.7.1/ouyangqiusheng-dsh-browser-control-edge-3.7.1.tgz`。
+
+### 4.3 提 PR 到社区目录（建仓满 1 天后）
+
+```bash
+# fork 后：
+git clone https://github.com/<your>/awesome-dsh-plugin.git
+cd awesome-dsh-plugin
+cp /d/agentWork/_listing/awesome-dsh-plugin-entry.yml data/plugins/Qthinoyy__dsh-browser-control-edge.yml
+git checkout -b add-dsh-browser-control-edge
+git add data/plugins/Qthinoyy__dsh-browser-control-edge.yml
+git commit -m "Add dsh-browser-control-edge"
+git push origin add-dsh-browser-control-edge
+```
+
+然后在 GitHub 上开 PR。CI 会依次检查：条目数 ≤3 → 读 `package.json` 的 `dsh.bundle` → 仓库年龄 ≥1 天 →
+awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之后人工 review：代码与描述是否一致、
+是否真实可跑、有无混淆/凭据外传/异常安装期行为、是否与已有条目重复。
+
+合并后站点与 dshmarket 次日自动收录（`plugins.json` 由 `data/plugins/*.yml` 生成，**不要手改 README**）。
+
+### 4.4 建议：npm 与目录同时上线
+
+条目合并需要 1 天 + review；npm 发布是即时的。先发 npm，条目合并后用户点安装即可用。
+
+## 5. 条目文案（与代码逐条核对过）
+
+- 能力：读取/点击/填写/上传/截图/抓包 —— 对应 `edge_*` 18 个 + `edge_dom_*` 19 个工具。
+- "background tabs": DOM 工具默认不激活窗口；**自绘下拉展开与原生文件上传两处会短暂切前台标签**（代码标注 `ZERO-FOCUS-EXCEPTION`）。英文用 `running in background tabs` 不含"从不抢焦点"的绝对承诺。
+- "requiring full permissions": 所有工具都校验会话为 `danger-full-access`。
+- "bundled MV3 extension": 扩展随包分发、需在 `edge://extensions` 手动加载一次（浏览器扩展商店没有这个包）——这一点在 `docs/DETAIL.md` 与 INSTALL 里都写明，条目描述不夸大。
+
+## 6. 需要你决定的三件事
+
+1. **GitHub 仓库名/归属**：默认 `Qthinoyy/dsh-browser-control-edge`（与 `package.json` 的 `repository` 一致）。若想换 owner 或名字，我改 `package.json` + 条目 + 文档后再发。
+2. **npm 是否发布**：发布即公开可下载（72 小时内可 unpublish）。不发的走 GitHub Release tgz 路线。
+3. **是否现在就要我执行**：建仓推送 / npm publish 是不可逆的公开动作，我不会擅自执行；PR 又受"仓库满 1 天"限制，最快明天。
+
+## 7. 上架后仍存在的前置（不是缺陷，要写进详情页）
+
+- 需 Windows + Edge 120+ + DSH 0.2.2-rc.5，调用会话须完全权限。
+- **需手动加载随包 Edge 扩展一次**（无浏览器商店渠道）；`edge_dom_ping` 末尾打印的 `扩展版本：0.7.6` 可确认是否生效。
+- `127.0.0.1:48231` 端口需可监听；同一台机器只允许一个 DSH 实例占用。
