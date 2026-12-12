@@ -3,19 +3,19 @@
 > 结论先行：**DSH 没有"提交给官方审核进内置商店"的通道**。真实可用的只有社区目录
 > `awesome-dsh-plugin`（dshmarket 插件读取的 `plugins.json` 就来自它）。本文件把该做的事写死成步骤。
 
-## 0. 当前状态（2026-12-11）
+## 0. 当前状态（2026-12-12）
 
 | 项 | 状态 |
 |---|---|
-| 插件版本 / 扩展版本 | 3.7.1 / 0.7.6 |
+| 插件版本 / 扩展版本 | **3.7.2** / 0.7.6 |
 | `plugin_audit` | 34/34 通过，0 阻塞 0 建议 |
 | `node --test` | 23/23 通过 |
-| 本地 git 仓库 | ✅ 已初始化（`main`），首个提交 `b4833e7`，30 个文件 |
-| GitHub 仓库 | ✅ 已创建并推送：<https://github.com/Qthinoyy/dsh-browser-control-edge>（2026-12-12，`main`） |
-| GitHub Release | ✅ `v3.7.1`：tgz + `SHA256SUMS.txt` 已上传 |
-| npm 包 | ⛔ 未发布（本机无 npm token；当前走 GitHub Release `tarball` 路线） |
+| 本地 git 仓库 | ✅ `main`，含 3.7.1 / 3.7.2 发布提交 |
+| GitHub 仓库 | ✅ <https://github.com/Qthinoyy/dsh-browser-control-edge> |
+| GitHub Release | ✅ `v3.7.1`（历史）+ **`v3.7.2`**：tgz + `SHA256SUMS.txt` |
+| npm 包 | ✅ **已发布** `@ouyangqiusheng/dsh-browser-control-edge@3.7.2`（`latest`，零运行时依赖） |
 | 市场位图资源 | `assets/icon-180.png`、`assets/screenshot-1.png`（见第 2 节） |
-| 目录条目 | ✅ 已提交到 fork 分支 `add-dsh-browser-control-edge`：`data/plugins/Qthinoyy__dsh-browser-control-edge.yml` |
+| 目录条目 | ✅ fork 分支 `add-dsh-browser-control-edge`，`tarball` 指向 v3.7.2 |
 | 待办 | ⏳ 建仓满 24h（2026-12-13 03:08Z / 11:08 +08:00）后向上游开 PR |
 
 
