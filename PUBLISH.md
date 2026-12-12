@@ -11,10 +11,13 @@
 | `plugin_audit` | 34/34 通过，0 阻塞 0 建议 |
 | `node --test` | 23/23 通过 |
 | 本地 git 仓库 | ✅ 已初始化（`main`），首个提交 `b4833e7`，30 个文件 |
-| GitHub 仓库 | ❌ 不存在（`api.github.com/repos/Qthinoyy/dsh-browser-control-edge` → 404） |
-| npm 包 | ❌ 未发布（`registry.npmjs.org/@ouyangqiusheng%2Fdsh-browser-control-edge` → 404） |
+| GitHub 仓库 | ✅ 已创建并推送：<https://github.com/Qthinoyy/dsh-browser-control-edge>（2026-12-12，`main`） |
+| GitHub Release | ✅ `v3.7.1`：tgz + `SHA256SUMS.txt` 已上传 |
+| npm 包 | ⛔ 未发布（本机无 npm token；当前走 GitHub Release `tarball` 路线） |
 | 市场位图资源 | `assets/icon-180.png`、`assets/screenshot-1.png`（见第 2 节） |
-| 目录条目 | 已备好：`D:\agentWork\_listing\awesome-dsh-plugin-entry.yml` |
+| 目录条目 | ✅ 已提交到 fork 分支 `add-dsh-browser-control-edge`：`data/plugins/Qthinoyy__dsh-browser-control-edge.yml` |
+| 待办 | ⏳ 建仓满 24h（2026-12-13 03:08Z / 11:08 +08:00）后向上游开 PR |
+
 
 ## 1. 为什么必须发 npm（或 GitHub Release tgz）
 
