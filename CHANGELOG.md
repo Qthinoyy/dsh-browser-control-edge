@@ -4,6 +4,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [3.7.2] — 2026-12-12
+
+### 变更（发布形态）
+- **bundle patch 只保留本插件自身一行**：移除 `@deepseek-ai/dsh-browser-use` 与 `@deepseek-ai/dsh-experimental-browser-use-playwright-mcp` 两条 insert。它们不是本插件的能力，却会让"未预装这两个官方包的机器"在安装时报 `2 entries did not activate`（本次迁移后实测）。
+- **`package.json` 去掉这两条 `dependencies`**：包现在**零运行时依赖**，不会再给用户重复装一份 Playwright MCP。需要那套能力的用户，在插件市场单独安装官方包即可。
+
 ## [3.7.1] — 2026-12-11
 
 ### 修复
