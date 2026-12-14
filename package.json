@@ -1,71 +1,78 @@
 {
-    "name":  "@ouyangqiusheng/dsh-browser-control-edge",
-    "version":  "3.7.3",
-    "license":  "MIT",
-    "type":  "module",
-    "description":  "在日常已登录的 Edge 上操作真实网页：读取、点击、填写、自绘控件、文件上传、截图、抓包与表格逐行读取，默认不激活窗口（自绘下拉展开与文件上传会短暂切前台标签）；自带 edge-browser-ops 技能。Windows only，需完全权限，并需按 INSTALL 加载随包 Edge 扩展（0.7.6）。",
-    "keywords":  [
-                     "deepseek-harness",
-                     "dsh-plugin",
-                     "browser",
-                     "edge",
-                     "automation",
-                     "cdp",
-                     "uia",
-                     "windows",
-                     "rpa"
-                 ],
-    "os":  [
-               "win32"
-           ],
-    "scripts":  {
-                    "test":  "node --test"
-                },
-    "exports":  {
-                    ".":  "./index.js",
-                    "./locale/*.json":  "./locale/*.json",
-                    "./icon":  "./icon.svg",
-                    "./package.json":  "./package.json"
-                },
-    "files":  [
-                  "README.md",
-                  "INSTALL.md",
-                  "CHANGELOG.md",
-                  "CHANGELOG-3.6.x.md",
-                  "LICENSE",
-                  "icon.svg",
-                  "assets/",
-                  "index.js",
-                  "dom-tools.js",
-                  "dom-bridge.js",
-                  "page-tools.js",
-                  "cordis.patch.yml",
-                  "edge-ext/",
-                  "skills/",
-                  "locale/",
-                  "docs/",
-                  "test/",
-                  "edge-page.ps1",
-                  "dropdown.ps1",
-                  "table-read.ps1",
-                  "row-action.ps1",
-                  "find-across-pages.ps1"
-              ],
-    "engines":  {
-                    "node":  "\u003e=22",
-                    "dsh":  "\u003e=0.2.2-rc.5 \u003c0.3.0-0 || \u003e=0.3.0-0 \u003c0.4.0-0"
-                },
-    "dsh":  {
-                "bundle":  {
-                               "patch":  "./cordis.patch.yml"
-                           }
-            },
-    "author":  {
-                   "name":  "ouyangqiusheng"
-               },
-    "repository":  {
-                       "type":  "git",
-                       "url":  "https://github.com/Qthinoyy/dsh-browser-control-edge.git"
-                   },
-    "homepage":  "https://github.com/Qthinoyy/dsh-browser-control-edge#readme"
+  "name": "@ouyangqiusheng/dsh-browser-control-edge",
+  "version": "3.7.4",
+  "license": "MIT",
+  "type": "module",
+  "description": "在日常已登录的 Edge 上操作真实网页：读取、点击、填写、自绘控件、文件上传、截图、抓包与表格逐行读取，默认不激活窗口（自绘下拉展开与文件上传会短暂切前台标签）；自带 edge-browser-ops 技能。Windows only，需完全权限，并需按 INSTALL 加载随包 Edge 扩展（0.7.6）。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "browser",
+    "edge",
+    "automation",
+    "cdp",
+    "uia",
+    "windows",
+    "rpa"
+  ],
+  "os": [
+    "win32"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "README.md",
+    "INSTALL.md",
+    "CHANGELOG.md",
+    "CHANGELOG-3.6.x.md",
+    "LICENSE",
+    "icon.svg",
+    "assets/",
+    "index.js",
+    "dom-tools.js",
+    "dom-bridge.js",
+    "page-tools.js",
+    "cordis.patch.yml",
+    "edge-ext/",
+    "skills/",
+    "locale/",
+    "docs/",
+    "test/",
+    "edge-page.ps1",
+    "dropdown.ps1",
+    "table-read.ps1",
+    "row-action.ps1",
+    "find-across-pages.ps1"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-0 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "author": {
+    "name": "ouyangqiusheng",
+    "url": "https://github.com/Qthinoyy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Qthinoyy/dsh-browser-control-edge.git"
+  },
+  "homepage": "https://github.com/Qthinoyy/dsh-browser-control-edge#readme",
+  "maintainers": [
+    {
+      "name": "ouyangqiusheng",
+      "url": "https://github.com/Qthinoyy"
+    }
+  ]
 }

@@ -4,6 +4,10 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 3.7.4 — 2026-12-14
+
+元数据修正：`author` 补上 GitHub 主页（原来只有名字），`maintainers` 同步。无代码改动。
+
 ## 3.7.3 — 2026-12-13
 
 兼容 DSH 0.3.0。
