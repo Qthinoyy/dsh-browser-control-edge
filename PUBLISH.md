@@ -7,7 +7,7 @@
 
 | 项 | 状态 |
 |---|---|
-| 插件版本 / 扩展版本 | **3.7.5** / **0.7.7**（扩展需在 `edge://extensions` 手动重新加载一次才生效；`edge_dom_ping` 末尾打印 `扩展版本：0.7.7` 可确认） |
+| 插件版本 / 扩展版本 | **3.7.5** / **0.7.7**（已重载生效，`edge_dom_ping` 末尾显示 `扩展版本：0.7.7`；其他还没重载的机器要在 `edge://extensions` 点一次「重新加载」） |
 | `plugin_audit` | **44/45（0 阻塞、0 建议）**；唯一加分项 i18n 未做（宿主文案暂只有中文） |
 | `node --test` | **29/29** 通过（含并发回归守卫、eval_file 超时上限与焦点模拟用例） |
 | 本地 git 仓库 | ✅ `main` 干净，已 commit 3.7.5 并打 tag `v3.7.5` |
@@ -143,5 +143,5 @@ awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之�
 - GitHub：`git push origin main` + `git push origin v3.7.5`；Release `v3.7.5` 上传 `ouyangqiusheng-dsh-browser-control-edge-3.7.5.tgz` + `SHA256SUMS.txt`。
 - 市场条目：PR **#25220**（fork 分支 `Qthinoyy:update-dsh-browser-control-edge-375`）把上游 `data/plugins/Qthinoyy__dsh-browser-control-edge.yml` 的 `tarball` 从 v3.7.3 更新为 **v3.7.5**（仅改这一行；文案/分类/icon 未动）。
 - 核对：`npm latest=3.7.5`；Release `v3.7.5` 资产下载 sha256 与本地 tgz 一致（`401190c38f2e0a20…`）；`plugin_audit` 44/45、0 阻塞 0 建议。
-- 扩展：`edge-ext/` 升到 **0.7.7**；用户需在 `edge://extensions` 重新加载一次。
+- 扩展：`edge-ext/` 升到 **0.7.7**；已在 `edge://extensions` 重新加载并实测生效 —— 4 路并发各 1.5 s 的 CDP 调用总墙钟 1523 ms（旧 0.7.6 批次屏障下为 3250 ms 两批串行）。
 - 离线包：`dsh-edge-browser-offline-3.7.5.zip`；差异说明：`DSH-Edge-Browser-版本功能差异说明-3.1.1到3.7.5.md/.docx`。
