@@ -8,14 +8,14 @@
 | 项 | 状态 |
 |---|---|
 | 插件版本 / 扩展版本 | **3.7.5** / **0.7.7**（扩展需在 `edge://extensions` 手动重新加载一次才生效；`edge_dom_ping` 末尾打印 `扩展版本：0.7.7` 可确认） |
-| `plugin_audit` | 44/46（0 阻塞）；发布 3.7.5 后“本地版本比 npm 新”建议清零；唯一加分项 i18n 未做（见 CHANGELOG） |
+| `plugin_audit` | **44/45（0 阻塞、0 建议）**；唯一加分项 i18n 未做（宿主文案暂只有中文） |
 | `node --test` | **29/29** 通过（含并发回归守卫、eval_file 超时上限与焦点模拟用例） |
 | 本地 git 仓库 | ✅ `main` 干净，已 commit 3.7.5 并打 tag `v3.7.5` |
 | GitHub 仓库 | ✅ <https://github.com/Qthinoyy/dsh-browser-control-edge>（topics：`dsh-plugin`、`browser`、`edge`、`cdp`、`automation`、`windows`） |
 | GitHub Release | ✅ `v3.7.1` / `v3.7.2` / `v3.7.3` / **`v3.7.5`**（资产：版本化 tgz + `SHA256SUMS.txt`） |
 | npm 包 | ✅ **已发布** `@ouyangqiusheng/dsh-browser-control-edge`，`latest` = **3.7.5**（零运行时依赖） |
 | 市场位图资源 | `assets/icon-180.png`、`assets/screenshot-1.png`（见第 2 节） |
-| 目录条目 | ✅ 已收录上游（PR #22678，2026-12-13 合并）；条目里的 `tarball` 已更新到 v3.7.5 |
+| 目录条目 | ✅ 已收录上游（PR #22678，2026-12-13 合并）；`tarball` 更新到 v3.7.5 的 PR **[#25220](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25220)** 已提（2026-12-21，CI 排队中；npm `latest=3.7.5` 即时生效） |
 | 市场一键安装 | 条目无 `install` 字段时市场回退到 npm 包名 → 本次 `latest=3.7.5` 发布后，市场按 3.7.5 安装 |
 
 
@@ -141,6 +141,7 @@ awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之�
 
 - npm：`pnpm publish --access public --tag latest` → `latest=3.7.5`（`registry.npmjs.org/@ouyangqiusheng%2Fdsh-browser-control-edge`）。
 - GitHub：`git push origin main` + `git push origin v3.7.5`；Release `v3.7.5` 上传 `ouyangqiusheng-dsh-browser-control-edge-3.7.5.tgz` + `SHA256SUMS.txt`。
-- 市场条目：把上游 `data/plugins/Qthinoyy__dsh-browser-control-edge.yml` 的 `tarball` 从 v3.7.3 更新为 **v3.7.5**（其余文案不变）。
+- 市场条目：PR **#25220**（fork 分支 `Qthinoyy:update-dsh-browser-control-edge-375`）把上游 `data/plugins/Qthinoyy__dsh-browser-control-edge.yml` 的 `tarball` 从 v3.7.3 更新为 **v3.7.5**（仅改这一行；文案/分类/icon 未动）。
+- 核对：`npm latest=3.7.5`；Release `v3.7.5` 资产下载 sha256 与本地 tgz 一致（`401190c38f2e0a20…`）；`plugin_audit` 44/45、0 阻塞 0 建议。
 - 扩展：`edge-ext/` 升到 **0.7.7**；用户需在 `edge://extensions` 重新加载一次。
 - 离线包：`dsh-edge-browser-offline-3.7.5.zip`；差异说明：`DSH-Edge-Browser-版本功能差异说明-3.1.1到3.7.5.md/.docx`。
