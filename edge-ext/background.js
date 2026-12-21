@@ -83,22 +83,52 @@ async function runCommand(command) {
   const tab = command.tabId ? { id: command.tabId } : await ensureTab(command.urlContains)
   await attach(tab.id)
   let outcome
+  const longRunning = command.method === 'Runtime.evaluate' && command.params && command.params.awaitPromise === true
+  const cap = longRunning ? 240000 : 120000
+  const caller = Number(command.timeoutMs) || 0
+  // 必须早于宿主侧超时先失败：否则宿主放弃后命令仍在页面执行，重试会重复提交
+  const budget = caller > 0 ? Math.max(1500, Math.min(caller - 1000, cap)) : (longRunning ? 240000 : 20000)
   try {
-    const longRunning = command.method === 'Runtime.evaluate' && command.params && command.params.awaitPromise === true
-    const cap = longRunning ? 240000 : 120000
-    const caller = Number(command.timeoutMs) || 0
-    // 必须早于宿主侧超时先失败：否则宿主放弃后命令仍在页面执行，重试会重复提交
-    const budget = caller > 0 ? Math.max(1500, Math.min(caller - 1000, cap)) : (longRunning ? 240000 : 20000)
     outcome = await withTimeout(chrome.debugger.sendCommand({ tabId: tab.id }, command.method, command.params ?? {}), budget, command.method)
   } catch (error) {
-    if (/CDP_TIMEOUT/.test(String(error?.message ?? error))) {
+    const message = String(error?.message ?? error)
+    if (/CDP_TIMEOUT/.test(message)) {
       // 单条指令挂死：断开该标签的调试会话，避免后续指令继续排队
       try { await chrome.debugger.detach({ tabId: tab.id }) } catch {}
       attached.delete(tab.id)
+      throw error
     }
-    throw error
+    if (/not attached|No tab with given id|No target with given id/i.test(message)) {
+      // 标签被挪到别的窗口后调试会话可能已失效：清本地状态、重新附着、重试一次（此时命令尚未执行，安全）
+      attached.delete(tab.id)
+      await attach(tab.id)
+      outcome = await withTimeout(chrome.debugger.sendCommand({ tabId: tab.id }, command.method, command.params ?? {}), budget, command.method)
+    } else throw error
   }
   return { tabId: tab.id, result: outcome ?? null }
+}
+
+// 并发上限：同时在执行的命令数（跨 /next 批次累计）。
+// 旧实现按"批"开 worker 并 await 全部完成：一个长脚本（eval_file 可达 240s）会把
+// 后来到达的其他标签命令全部堵在队列里，多标签并行变成串行。
+// 现在每个命令独立执行、轮询不等命令完成；只有真正到达上限才等待。
+let inFlight = 0
+const MAX_INFLIGHT = 24
+
+async function executeCommand(command) {
+  try {
+    const value = await runCommand(command)
+    const posted = await postJson('/result', { id: command.id, ok: true, ...value })
+    // 结果太大被桥接拒绝（413）时必须补发一条说明，否则宿主只会看到"超时"
+    if (!posted.ok) {
+      const hint = posted.status === 413
+        ? 'RESULT_TOO_LARGE 结果超过桥接上限（32MB）；截图请用 selector/crop 缩小，或改用 saveTo/落盘'
+        : 'RESULT_POST_FAILED HTTP ' + posted.status
+      await postJson('/result', { id: command.id, ok: false, error: hint })
+    }
+  } catch (error) {
+    await postJson('/result', { id: command.id, ok: false, error: String(error?.message ?? error) })
+  }
 }
 
 async function pollOnce() {
@@ -106,33 +136,12 @@ async function pollOnce() {
   if (!data) return false
   failures = 0
   const commands = data.commands ?? []
-  const execute = async (command) => {
-    try {
-      const value = await runCommand(command)
-      const posted = await postJson('/result', { id: command.id, ok: true, ...value })
-      // 结果太大被桥接拒绝（413）时必须补发一条说明，否则宿主只会看到"超时"
-      if (!posted.ok) {
-        const hint = posted.status === 413
-          ? 'RESULT_TOO_LARGE 结果超过桥接上限（32MB）；截图请用 selector/crop 缩小，或改用 saveTo/落盘'
-          : 'RESULT_POST_FAILED HTTP ' + posted.status
-        await postJson('/result', { id: command.id, ok: false, error: hint })
-      }
-    } catch (error) {
-      await postJson('/result', { id: command.id, ok: false, error: String(error?.message ?? error) })
-    }
+  const limit = Math.max(1, Math.min(Number(data.concurrency) || 8, MAX_INFLIGHT))
+  for (const command of commands) {
+    while (inFlight >= limit) await new Promise((resolve) => setTimeout(resolve, 10))
+    inFlight++
+    void executeCommand(command).finally(() => { inFlight-- })
   }
-  const limit = Math.max(1, Math.min(Number(data.concurrency) || 8, 12))
-  let cursor = 0
-  const workers = []
-  for (let slot = 0; slot < Math.min(limit, commands.length); slot++) {
-    workers.push((async () => {
-      while (cursor < commands.length) {
-        const command = commands[cursor++]
-        if (command) await execute(command)
-      }
-    })())
-  }
-  await Promise.all(workers)
   return true
 }
 

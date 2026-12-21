@@ -74,6 +74,13 @@ description: 用 @ouyangqiusheng/dsh-browser-control-edge 的 edge_* / edge_dom_
 
 **`edge_dom_parallel` 目前是实验性功能，不要用于生产**：并发的 `chrome.debugger` 附加与重型 SPA 水合会互相拖住，实测并发 5 与并发 2 都会出现超时/上下文销毁。批量串行（`edge_dom_batch`）稳定可用。
 
+### 多标签并行（3.7.5+）
+
+- 不同标签的命令会**并发执行**（扩展 0.7.7 起每条命令独立跑，长脚本不会堵住别的标签）。
+- **后台隐藏标签会被 Chrome 节流**（`setTimeout(100)`≈1s，visible≈107ms）。3.7.5 起插件在首次接触标签时自动发 `Emulation.setFocusEmulationEnabled`（页面内模拟聚焦/可见，**不抢焦点、不切标签**），隐藏标签里的 UI 脚本也按全速跑 —— 不需要手动切前台。3.7.4 及更早在后台标签跑 UI 脚本会慢约 9 倍，多标签并行必超时。
+- `edge_dom_eval_file` 的 `timeoutMs` 最大 **240000**（扩展侧上限；宿主工具层预算 300000ms）。超过会被拒；更长的任务请拆多次，或改成不依赖 UI 的接口脚本（页面内 `fetch`）。
+- 同一条会话里一次发多个工具调用是**逐个**执行的；要并行请用多个会话/多个标签各发一条。
+
 ## 可靠性：扩展保活与看门狗（3.1.0+）
 
 **症状**：`edge_dom_ping` 报 `BRIDGE_TIMEOUT`，桥接 `/stats` 里 `polls` 长时间不增长——Edge 扩展的 service worker 被休眠了（MV3 默认 30 秒空闲即挂起，`chrome.alarms` 的 1 分钟心跳在休眠后并不可靠）。

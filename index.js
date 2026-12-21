@@ -107,7 +107,10 @@ export function apply(ctx) {
       name,
       description,
       parameters,
-      timeoutMs: 130000,
+      // 宿主工具层预算。必须大于最长的内部等待：eval_file 的 timeoutMs 上限 240000（扩展侧）
+      // + 附件读取/桥接往返余量；旧值 130000 会把 eval_file(timeoutMs=240000) 在 130s 处拦腰截断，
+      // 脚本可能已经在页面里跑了一半，调用方却拿不到任何返回值。
+      timeoutMs: 300000,
       output: {
         schema: { type: 'string' },
         render: (_args, value) => [{ type: 'text', text: value }],

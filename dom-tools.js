@@ -3,6 +3,9 @@ import { dirname, join, resolve as resolvePath } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { waitDomEvent } from './dom-bridge.js'
 
+// eval_file 脚本超时上限（扩展侧 withTimeout 的 cap=240000；宿主工具层预算 300000）
+const EVAL_FILE_MAX_TIMEOUT = 240000
+
 const PICK_TARGET = (selector, text) => `(function(){
   var norm = function (value) { return (value || '').replace(/\\s+/g, ' ').trim() };
   var visible = function (el) { if (!el || !el.getBoundingClientRect) return false; var r = el.getBoundingClientRect(); var s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' };
@@ -135,6 +138,7 @@ export function registerDomTools(register, callRaw, options) {
     return ensure(args.urlContains)
   }
   const evaluate = async (urlContains, expression, timeout = 20000, options = {}) => {
+    await ensureActive(urlContains)
     const retryable = options.retry !== false
     let result
     try {
@@ -142,7 +146,7 @@ export function registerDomTools(register, callRaw, options) {
     } catch (error) {
       if (!retryable) throw error
       if (!/BRIDGE_TIMEOUT|CDP_TIMEOUT|Execution context|Cannot find context|target closed/i.test(String(error && error.message || error))) throw error
-      await ensureActive(urlContains)
+      await ensureActive(urlContains, true)
       result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, urlContains, timeout)
     }
     if (result && result.ok === false) {
@@ -168,23 +172,27 @@ export function registerDomTools(register, callRaw, options) {
     return last ?? { ok: false }
   }
   const cdp = (method, params, target, timeout = 20000) => call(method, params, typeof target === 'string' ? target : '', timeout)
-  // 后台标签会被 Chrome 冻结（JS 事件循环停摆）：此时任何依赖定时器/网络回调的 await 都会挂住，
-  // 表现为 BRIDGE_TIMEOUT/CDP_TIMEOUT 假故障。Page.setWebLifecycleState('active') 可原地解冻，
-  // 不激活窗口、不抢焦点。
+  // 后台标签会被 Chrome 冻结 + 节流（隐藏标签 setTimeout 最小 1s：实测 100ms→1s，visible≈107ms）：
+  //   - Page.setWebLifecycleState('active') 取消冻结
+  //   - Emulation.setFocusEmulationEnabled(true) 让页面「看起来」是 focused/visible —— 纯页面内模拟，
+  //     不激活窗口、不改标签页可见性、不抢系统焦点（实测前台窗口不变），但定时器不再被节流；跨导航仍有效。
+  // 每个目标首次接触时执行一次（缓存 60s；出错重试会 force=true 强制重来）。
   const revivedAt = new Map()
-  const ensureActive = async (target) => {
+  const ensureActive = async (target, force = false) => {
     const seen = revivedAt.get(target) || 0
-    if (Date.now() - seen < 60000) return
+    if (!force && Date.now() - seen < 60000) return
     revivedAt.set(target, Date.now())
     const tabId = typeof target === 'string' && target.startsWith('#tab:') ? Number(target.slice(5)) : 0
     const urlContains = typeof target === 'string' && target.startsWith('#tab:') ? '' : String(target || '')
     await call('Page.setWebLifecycleState', { state: 'active' }, urlContains, 5000, tabId).catch(() => {})
+    await call('Emulation.setFocusEmulationEnabled', { enabled: true }, urlContains, 5000, tabId).catch(() => {})
   }
   const transient = (value) => {
     const text = JSON.stringify(value ?? '')
     return /Execution context was destroyed|Cannot find context|NO_TAB_FOR|Cannot access contents|target closed|CDP_TIMEOUT|BRIDGE_TIMEOUT|No tab with given id|-32000/i.test(text)
   }
   const awaitInPage = async (target, expression, timeoutMs = 5000) => {
+    await ensureActive(target)
     const deadline = Date.now() + timeoutMs + 3000
     let last = null
     let attempt = 0
@@ -787,7 +795,7 @@ export function registerDomTools(register, callRaw, options) {
       path: { type: 'string', description: '本地 JS 文件绝对路径' },
       args: { type: 'string', description: 'JSON 字符串，脚本里用 __args 访问' },
       attachPath: { type: 'string', description: '可选：本地文件路径，内容以 base64 注入脚本的 __fileBase64（另有 __fileName/__fileType）' },
-      timeoutMs: { type: 'string', description: '超时毫秒，默认 20000' },
+      timeoutMs: { type: 'string', description: '超时毫秒，默认 20000；最大 240000（扩展侧上限，宿主工具层预算 300000）' },
       allowOutsideRoots: { type: 'string', description: 'true 时允许读取白名单目录（cwd、D:\\agentWork、D:\\code、D:\\repo、~/.dsh、~/Documents、TEMP）以外的文件；默认拒绝' },
     }, required: ['path'], additionalProperties: false,
   }, async (a) => {
@@ -800,6 +808,7 @@ export function registerDomTools(register, callRaw, options) {
     let parsedArgs = {}
     if (typeof a.args === 'string' && a.args.trim()) { try { parsedArgs = JSON.parse(a.args) } catch { throw new Error('args 必须是 JSON。') } }
     const timeout = Number.isFinite(Number(a.timeoutMs)) && Number(a.timeoutMs) > 0 ? Number(a.timeoutMs) : 20000
+    if (timeout > EVAL_FILE_MAX_TIMEOUT) throw new Error('timeoutMs 最大 ' + EVAL_FILE_MAX_TIMEOUT + '（扩展侧上限；宿主工具层预算 300000ms）：请把长任务拆成多次调用，或改用接口脚本（页面内 fetch，不依赖 UI 等待）。')
     let attach = {}
     if (typeof a.attachPath === 'string' && a.attachPath.trim()) {
       const attachFile = assertLocalPath(a.attachPath, { allowOutside, label: 'attachPath' })

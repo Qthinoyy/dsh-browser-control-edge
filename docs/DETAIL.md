@@ -21,7 +21,7 @@ DSH 工具层（宿主进程内）
 dom-bridge.js   127.0.0.1:48231（宿主进程内 HTTP 服务）
         │  命令下发（扩展长轮询 /next）· 结果回传（POST /result）· 事件转发（/event）
         ▼
-Edge 扩展 DSH Edge Bridge（MV3，0.7.6，随包分发）
+Edge 扩展 DSH Edge Bridge（MV3，0.7.7，随包分发）
         │  chrome.debugger 附着目标标签，逐条 sendCommand
         ▼
 用户日常 Edge（沿用已有登录态与 Cookie）
@@ -41,7 +41,7 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.6，随包分发）
 ### 2.3 扩展（`edge-ext`）
 
 - MV3 Service Worker 长轮询桥接；`chrome.debugger` 附着后逐条发送 CDP 命令。
-- 0.7.5 → 0.7.6 加固：0.7.5 用 `chrome.debugger.getTargets()` 核对真实附着状态、监听 `onDetach`/标签关闭清状态（用户打开 DevTools 后能自动恢复）、把扩展侧超时预算改为**早于宿主超时先失败**（避免宿主放弃后命令仍在页面执行）；0.7.6 补结果回传失败的 `RESULT_TOO_LARGE` / `RESULT_POST_FAILED` 说明，避免大结果被静默丢弃。重复提交。
+- 0.7.5 → 0.7.6 加固：0.7.5 用 `chrome.debugger.getTargets()` 核对真实附着状态、监听 `onDetach`/标签关闭清状态（用户打开 DevTools 后能自动恢复）、把扩展侧超时预算改为**早于宿主超时先失败**（避免宿主放弃后命令仍在页面执行）；0.7.6 补结果回传失败的 `RESULT_TOO_LARGE` / `RESULT_POST_FAILED` 说明，避免大结果被静默丢弃；0.7.7 去掉 `/next` 的批次屏障（每个命令独立执行、轮询不等命令完成，全局在途上限 24），新增 `dsh.isolateTab` 与 `dsh.openTab(newWindow)`。重复提交。
 - 权限只有四项：`debugger`、`tabs`、`alarms`、`offscreen`（`offscreen` 用于让 SW 常驻轮询，避免休眠导致自动化静默失效）。
 - `host_permissions` 两段：`http://127.0.0.1/*`（轮询本机桥接）与 `<all_urls>`（供 `chrome.debugger` 附着任意目标页时的目标声明；不含 content script 注入）。
 
@@ -120,7 +120,7 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.6，随包分发）
 | 权限 | 调用会话完全权限 |
 | 扩展 | 需在 `edge://extensions` 打开开发者模式，加载随包 `edge-ext` 目录 |
 
-**扩展必须手动加载一次**（浏览器扩展商店目前没有这个包），这是本插件上架后仍存在的前置步骤。加载后扩展随 Edge 启动自动生效；用 `edge_dom_ping` 结尾打印的 `扩展版本：0.7.6` 可判断是否已重载到最新。
+**扩展必须手动加载一次**（浏览器扩展商店目前没有这个包），这是本插件上架后仍存在的前置步骤。加载后扩展随 Edge 启动自动生效；用 `edge_dom_ping` 结尾打印的 `扩展版本：0.7.7` 可判断是否已重载到最新。
 
 ## 8. 性能基线（2026-12 实测，可作为验收标准）
 
@@ -135,11 +135,23 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.6，随包分发）
 ## 9. 测试与验收
 
 - `test/`（`node --test`，自动发现）：`smoke.test.mjs` 校验包清单与 `files` 白名单、许可证、版本一致性（插件版本 / 扩展 manifest / description 文案）、模块导出、文档与预览图存在性、零焦点回归（只允许已标注 `ZERO-FOCUS-EXCEPTION` 的两处前台切换）、`#tab:` 定位翻译回归、内网残留守卫与工具计数自检；
-  `shot-scope.test.mjs` 在桩 CDP 下校验 crop / fullPage / selector 三路的 clip 与缩放，并校验参数互斥与越界报错。
+  `shot-scope.test.mjs` 在桩 CDP 下校验 crop / fullPage / selector 三路的 clip 与缩放，并校验参数互斥与越界报错；
+  `eval-file.test.mjs` 校验 `timeoutMs` 上限（>240000 报错）与 `isolate` 触发 `dsh.isolateTab`。
 - 手工验收：`edge_dom_ping` 必须列出全部标签页且末尾打印扩展版本；`edge_dom_read` 能读任意页面正文；`edge_dom_batch` 跑一遍点击 + 填写 + 等待；截图落到 `%TEMP%\dsh-shots\` 后用 `read_image` 打开。
 - 失败排查顺序：`edge_dom_ping` → `edge_dom_wake` → `edge://extensions` 重新加载扩展 → 再 ping。
 
-## 10. 已知限制
+## 10. 多标签并发与后台标签节流
+
+- **并发是支持的**：桥接把不同标签的命令同时派给扩展，扩展为每条命令起独立任务（全局在途上限 24，桥接 `concurrency` 8 只作参考）；早期"一批跑完才取下一批"的批次屏障已在扩展 0.7.7 去掉。多个会话 / 多个标签同时调 `edge_dom_*` 互不阻塞。
+- **每个工具调用在宿主侧最多 300000ms**（`index.js` 注册的 `timeoutMs`）；`edge_dom_eval_file` 的 `timeoutMs` 参数上限 **240000**（扩展侧 `withTimeout` cap），默认 20000。传超过 240000 会直接报错，不会再被静默截断。
+- **隐藏标签会被 Chrome 节流，插件自动解除**：`document.visibilityState === 'hidden'` 的标签里浏览器把定时器压到 ≥1s（实测 `setTimeout(100)` ≈ 1000ms；visible 标签 ≈ 107ms，慢约 9 倍），且同一窗口同一时刻只有一个标签是 visible。3.7.5 起，插件在**首次接触某标签**时（`evaluate` / `awaitInPage` / `eval_file` 之前）发两步：
+  1. `Page.setWebLifecycleState('active')` —— 取消后台冻结；
+  2. `Emulation.setFocusEmulationEnabled({enabled:true})` —— 页面内模拟"聚焦/可见"（即 DevTools 的 *Emulate a focused page*）：**不激活窗口、不切换标签、不改窗口可见性、不抢系统焦点**（实测调用前后系统前台窗口句柄一致），但 `document.visibilityState` 变为 `visible`、`hasFocus()` 为 true，定时器恢复全速（实测 104~114ms）。跨页面导航仍有效；缓存 60s，超时重试会强制重发。
+  - 因此后台隐藏标签里的 UI 脚本（如 25 个 UI 建包）现在也能按 visible 速度跑（~4.5s/包）；3.7.4 及更早没有这一步，隐藏标签慢约 9 倍（~25s/包）→ 多标签并行必超时。
+  - 纯接口脚本（页面内 `fetch`）不受节流影响，本来就能同窗口多标签并行。
+- **同一条会话里连续发多个工具调用**由 DSH 逐个执行；要并行请用多个会话/多标签各发一条（或页面内脚本自己并发）。
+
+## 11. 已知限制
 
 - 抓包是"页面级 fetch/XHR 账本"，不是网卡抓包：拿不到页面没有发出的请求，也拿不到 WebSocket 帧。
 - 跨域 iframe 内元素支持有限（CDP 需要按 frame 定位，当前只覆盖主框架）。

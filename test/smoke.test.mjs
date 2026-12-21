@@ -172,6 +172,20 @@ test('edge_dom_wake 的恢复路径依赖 execFile 导入', () => {
   assert.match(index, /import\s*\{\s*execFile[^}]*\}\s*from\s*'node:child_process'/, 'index.js 缺少 execFile 导入')
 })
 
+test('多标签并发回归：宿主超时预算、扩展无批次屏障、后台标签自动解除节流', () => {
+  const index = read('index.js')
+  assert.match(index, /timeoutMs:\s*300000/, 'DOM 工具的宿主超时预算应为 300000ms')
+  const tools = read('dom-tools.js')
+  assert.ok(tools.includes('EVAL_FILE_MAX_TIMEOUT = 240000'), 'eval_file 应有 240000ms 上限常量')
+  assert.ok(tools.includes('Emulation.setFocusEmulationEnabled'), '应通过焦点模拟解除后台标签定时器节流')
+  assert.ok(tools.includes('Page.setWebLifecycleState'), '应保留后台冻结解冻')
+  const bg = read('edge-ext/background.js')
+  assert.ok(!/await Promise\.all\(workers\)/.test(bg), '扩展不应再有 /next 批次屏障（await Promise.all(workers)）')
+  assert.ok(bg.includes('inFlight') && bg.includes('MAX_INFLIGHT'), '扩展应按在途计数独立执行命令')
+  const ext = JSON.parse(read('edge-ext/manifest.json'))
+  assert.equal(ext.version, '0.7.7')
+})
+
 test('入口文件注册两层工具并启动桥接', () => {
   const index = read('index.js')
   assert.match(index, /registerDomTools/)

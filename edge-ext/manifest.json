@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DSH Edge Bridge",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "Bridges DSH automation to this Edge profile so pages can be driven without stealing focus.",
   "permissions": [
     "debugger",

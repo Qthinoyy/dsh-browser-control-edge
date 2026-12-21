@@ -4,6 +4,27 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 3.7.5 — 2026-12-21
+
+多标签并发：修掉 3 个让「多对话 / 多标签同时调插件」失败的问题。
+
+### 修复
+- **扩展 0.7.7：去掉 `/next` 的"批次屏障"**。旧实现把每次 `/next` 取到的命令开 worker 并发跑完后 `await Promise.all` 才去取下一批 —— 一个长脚本（`edge_dom_eval_file` 可达 240s）会把之后到达的**其他标签**命令全部堵在队列里，多标签并行实际退化成串行（实测 4 个 1.5s 的并发调用被拆成 2 批、总耗时 3.2s）。现在每个命令独立执行，轮询不等命令完成（全局在途上限 24），新命令到达即下发。
+- **宿主工具层超时 130000ms → 300000ms**：DOM 工具注册时写死 130s，而 `edge_dom_eval_file` 的 `timeoutMs` 允许到 240s。用户传 `timeoutMs=240000` 时在 130s 就被宿主截断，脚本可能已经跑了一半，调用方却拿不到 `okCount/errors/planIds` 任何返回值。现在宿主预算 300s > 内部最长 240s + 余量。
+- **`edge_dom_eval_file` 的 `timeoutMs` 上限显式校验**：超过 240000 直接报错说明上限，不再"接受参数然后被宿主静默截断"。
+- **自动解除后台标签的定时器节流（关键）**：插件在首次接触某标签时（`evaluate` / `awaitInPage` / `eval_file` 前）除了 `Page.setWebLifecycleState('active')`，再发 `Emulation.setFocusEmulationEnabled({enabled:true})` —— 页面内"模拟聚焦/可见"（DevTools 的 *Emulate a focused page*）：**不激活窗口、不切标签、不抢系统焦点**（实测前台窗口句柄前后一致），但隐藏标签里的 `setTimeout(100)` 从 ≈1000ms 恢复到 ≈105ms；跨页面导航仍有效。缓存 60s，超时重试时强制重发。
+- **扩展 0.7.7**：调试会话失效（如 onDetach 后）时自动清状态、重新附着并重试一次。
+
+### 实测数据（为什么之前必挂）
+- Chrome 对**隐藏标签**的定时器节流：`setTimeout(100)` 实测 ≈ 1000ms（visible 标签 ≈ 107ms，**慢约 9 倍**），且同一窗口同一时刻只有一个标签是 visible。
+- 4 个后台标签并行跑 UI 建包脚本：3 个被节流 → 单包 UI 建包从 4.3s 变成 ~25s+，25 个包必然超 130s/240s，于是全部被宿主超时截断、拿不到 `okCount/errors/planIds`。
+- 启用焦点模拟后同样 4 个隐藏标签：`setTimeout(100)` 实测 104~114ms，`document.visibilityState=visible`、`hasFocus()=true`，UI 脚本恢复 ~4.5s/包。
+- 纯接口脚本（页面内 `fetch`，不靠 `setTimeout` 轮询）本来就不受节流影响：同日 4 对话 200/200 创建成功。
+
+### 文档
+- `docs/DETAIL.md` 新增「多标签并发与后台标签节流」；`INSTALL.md` / `docs/DETAIL.md` 扩展版本 0.7.6 → 0.7.7；`skills/edge-browser-ops/SKILL.md` 补多标签并行指引。
+- 测试：新增 `test/eval-file.test.mjs`（桩 CDP 校验 timeoutMs 上限、首次接触发解冻+焦点模拟两步命令），smoke 增加并发回归守卫。
+
 ## 3.7.4 — 2026-12-14
 
 元数据修正：`author` 补上 GitHub 主页（原来只有名字），`maintainers` 同步。无代码改动。
