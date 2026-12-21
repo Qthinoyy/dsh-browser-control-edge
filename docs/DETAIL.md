@@ -41,7 +41,7 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.7，随包分发）
 ### 2.3 扩展（`edge-ext`）
 
 - MV3 Service Worker 长轮询桥接；`chrome.debugger` 附着后逐条发送 CDP 命令。
-- 0.7.5 → 0.7.6 加固：0.7.5 用 `chrome.debugger.getTargets()` 核对真实附着状态、监听 `onDetach`/标签关闭清状态（用户打开 DevTools 后能自动恢复）、把扩展侧超时预算改为**早于宿主超时先失败**（避免宿主放弃后命令仍在页面执行）；0.7.6 补结果回传失败的 `RESULT_TOO_LARGE` / `RESULT_POST_FAILED` 说明，避免大结果被静默丢弃；0.7.7 去掉 `/next` 的批次屏障（每个命令独立执行、轮询不等命令完成，全局在途上限 24），新增 `dsh.isolateTab` 与 `dsh.openTab(newWindow)`。重复提交。
+- 0.7.5 → 0.7.6 加固：0.7.5 用 `chrome.debugger.getTargets()` 核对真实附着状态、监听 `onDetach`/标签关闭清状态（用户打开 DevTools 后能自动恢复）、把扩展侧超时预算改为**早于宿主超时先失败**（避免宿主放弃后命令仍在页面执行）；0.7.6 补结果回传失败的 `RESULT_TOO_LARGE` / `RESULT_POST_FAILED` 说明，避免大结果被静默丢弃；0.7.7 去掉 `/next` 的批次屏障（每个命令独立执行、轮询不等命令完成，全局在途上限 24）；调试会话失效（如 `onDetach` 后）自动清状态、重新附着、重试一次。
 - 权限只有四项：`debugger`、`tabs`、`alarms`、`offscreen`（`offscreen` 用于让 SW 常驻轮询，避免休眠导致自动化静默失效）。
 - `host_permissions` 两段：`http://127.0.0.1/*`（轮询本机桥接）与 `<all_urls>`（供 `chrome.debugger` 附着任意目标页时的目标声明；不含 content script 注入）。
 
@@ -136,7 +136,7 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.7，随包分发）
 
 - `test/`（`node --test`，自动发现）：`smoke.test.mjs` 校验包清单与 `files` 白名单、许可证、版本一致性（插件版本 / 扩展 manifest / description 文案）、模块导出、文档与预览图存在性、零焦点回归（只允许已标注 `ZERO-FOCUS-EXCEPTION` 的两处前台切换）、`#tab:` 定位翻译回归、内网残留守卫与工具计数自检；
   `shot-scope.test.mjs` 在桩 CDP 下校验 crop / fullPage / selector 三路的 clip 与缩放，并校验参数互斥与越界报错；
-  `eval-file.test.mjs` 校验 `timeoutMs` 上限（>240000 报错）与 `isolate` 触发 `dsh.isolateTab`。
+  `eval-file.test.mjs` 校验 `timeoutMs` 上限（>240000 报错）、首次接触标签下发解冻 + 焦点模拟两步命令（60s 缓存）、写操作超时不自动重发。
 - 手工验收：`edge_dom_ping` 必须列出全部标签页且末尾打印扩展版本；`edge_dom_read` 能读任意页面正文；`edge_dom_batch` 跑一遍点击 + 填写 + 等待；截图落到 `%TEMP%\dsh-shots\` 后用 `read_image` 打开。
 - 失败排查顺序：`edge_dom_ping` → `edge_dom_wake` → `edge://extensions` 重新加载扩展 → 再 ping。
 

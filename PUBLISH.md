@@ -3,20 +3,20 @@
 > 结论先行：**DSH 没有"提交给官方审核进内置商店"的通道**。真实可用的只有社区目录
 > `awesome-dsh-plugin`（dshmarket 插件读取的 `plugins.json` 就来自它）。本文件把该做的事写死成步骤。
 
-## 0. 当前状态（2026-12-12）
+## 0. 当前状态（2026-12-21）
 
 | 项 | 状态 |
 |---|---|
-| 插件版本 / 扩展版本 | **3.7.2** / 0.7.6 |
-| `plugin_audit` | 34/34 通过，0 阻塞 0 建议 |
-| `node --test` | 23/23 通过 |
-| 本地 git 仓库 | ✅ `main`，含 3.7.1 / 3.7.2 发布提交 |
-| GitHub 仓库 | ✅ <https://github.com/Qthinoyy/dsh-browser-control-edge> |
-| GitHub Release | ✅ `v3.7.1`（历史）+ **`v3.7.2`**：tgz + `SHA256SUMS.txt` |
-| npm 包 | ✅ **已发布** `@ouyangqiusheng/dsh-browser-control-edge@3.7.2`（`latest`，零运行时依赖） |
+| 插件版本 / 扩展版本 | **3.7.5** / **0.7.7**（扩展需在 `edge://extensions` 手动重新加载一次才生效；`edge_dom_ping` 末尾打印 `扩展版本：0.7.7` 可确认） |
+| `plugin_audit` | 44/46（0 阻塞）；发布 3.7.5 后“本地版本比 npm 新”建议清零；唯一加分项 i18n 未做（见 CHANGELOG） |
+| `node --test` | **29/29** 通过（含并发回归守卫、eval_file 超时上限与焦点模拟用例） |
+| 本地 git 仓库 | ✅ `main` 干净，已 commit 3.7.5 并打 tag `v3.7.5` |
+| GitHub 仓库 | ✅ <https://github.com/Qthinoyy/dsh-browser-control-edge>（topics：`dsh-plugin`、`browser`、`edge`、`cdp`、`automation`、`windows`） |
+| GitHub Release | ✅ `v3.7.1` / `v3.7.2` / `v3.7.3` / **`v3.7.5`**（资产：版本化 tgz + `SHA256SUMS.txt`） |
+| npm 包 | ✅ **已发布** `@ouyangqiusheng/dsh-browser-control-edge`，`latest` = **3.7.5**（零运行时依赖） |
 | 市场位图资源 | `assets/icon-180.png`、`assets/screenshot-1.png`（见第 2 节） |
-| 目录条目 | ✅ fork 分支 `add-dsh-browser-control-edge`，`tarball` 指向 v3.7.2 |
-| 待办 | ⏳ 建仓满 24h（2026-12-13 03:08Z / 11:08 +08:00）后向上游开 PR |
+| 目录条目 | ✅ 已收录上游（PR #22678，2026-12-13 合并）；条目里的 `tarball` 已更新到 v3.7.5 |
+| 市场一键安装 | 条目无 `install` 字段时市场回退到 npm 包名 → 本次 `latest=3.7.5` 发布后，市场按 3.7.5 安装 |
 
 
 ## 1. 为什么必须发 npm（或 GitHub Release tgz）
@@ -52,10 +52,10 @@ install: typeof entry.install === 'string' && entry.install !== ''
 |---|---|
 | `package.json` 声明 `dsh.bundle.patch` | ✅ `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` |
 | 仓库根有 `cordis.patch.yml`，形如 `- insert: [{id, name}]` | ✅ |
-| **仓库创建满 1 天** | ⏳ 建仓后等满 24 小时才能过 CI |
-| 仓库加 topic `dsh-plugin` | 待建仓后设置 |
+| **仓库创建满 1 天** | ✅ 已满足（PR #22678 已于 2026-12-13 合并） |
+| 仓库加 topic `dsh-plugin` | ✅ 已设置（另有 browser / edge / cdp / automation / windows） |
 | 描述只写功能、无营销词、与代码逐条核对 | ✅ 见第 5 节文案 |
-| 非纯聚合包、依赖指向上游 | ✅ 依赖是 DSH 自家可选 bundle，指向上游 |
+| 非纯聚合包、依赖指向上游 | ✅ 3.7.2 起零运行时依赖 |
 | 一个 PR ≤ 3 条 | 我们只 1 条 |
 | 不改 README、不加注释、不写 `npm:` 字段 | 条目按模板只写 url/name/category/description/icon |
 | 描述含 `": "` 必须加引号 | 已避免冒号 |
@@ -125,7 +125,7 @@ awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之�
 - "requiring full permissions": 所有工具都校验会话为 `danger-full-access`。
 - "bundled MV3 extension": 扩展随包分发、需在 `edge://extensions` 手动加载一次（浏览器扩展商店没有这个包）——这一点在 `docs/DETAIL.md` 与 INSTALL 里都写明，条目描述不夸大。
 
-## 6. 需要你决定的三件事
+## 6. 需要你决定的三件事（3.7.1 首版时记录，已于 2026-12-12 答复并执行）
 
 1. **GitHub 仓库名/归属**：默认 `Qthinoyy/dsh-browser-control-edge`（与 `package.json` 的 `repository` 一致）。若想换 owner 或名字，我改 `package.json` + 条目 + 文档后再发。
 2. **npm 是否发布**：发布即公开可下载（72 小时内可 unpublish）。不发的走 GitHub Release tgz 路线。
@@ -134,5 +134,13 @@ awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之�
 ## 7. 上架后仍存在的前置（不是缺陷，要写进详情页）
 
 - 需 Windows + Edge 120+ + DSH 0.2.2-rc.5，调用会话须完全权限。
-- **需手动加载随包 Edge 扩展一次**（无浏览器商店渠道）；`edge_dom_ping` 末尾打印的 `扩展版本：0.7.6` 可确认是否生效。
+- **需手动加载随包 Edge 扩展一次**（无浏览器商店渠道）；`edge_dom_ping` 末尾打印的 `扩展版本：0.7.7` 可确认是否生效。
 - `127.0.0.1:48231` 端口需可监听；同一台机器只允许一个 DSH 实例占用。
+
+## 8. 本次发布记录（3.7.5，2026-12-21）
+
+- npm：`pnpm publish --access public --tag latest` → `latest=3.7.5`（`registry.npmjs.org/@ouyangqiusheng%2Fdsh-browser-control-edge`）。
+- GitHub：`git push origin main` + `git push origin v3.7.5`；Release `v3.7.5` 上传 `ouyangqiusheng-dsh-browser-control-edge-3.7.5.tgz` + `SHA256SUMS.txt`。
+- 市场条目：把上游 `data/plugins/Qthinoyy__dsh-browser-control-edge.yml` 的 `tarball` 从 v3.7.3 更新为 **v3.7.5**（其余文案不变）。
+- 扩展：`edge-ext/` 升到 **0.7.7**；用户需在 `edge://extensions` 重新加载一次。
+- 离线包：`dsh-edge-browser-offline-3.7.5.zip`；差异说明：`DSH-Edge-Browser-版本功能差异说明-3.1.1到3.7.5.md/.docx`。
