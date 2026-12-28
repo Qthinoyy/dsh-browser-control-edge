@@ -18,7 +18,7 @@
 
 | 条件 | 说明 |
 |---|---|
-| DSH `0.2.2-rc.5` | 包用 `engines.dsh` 限定 |
+| DSH `0.2.2-rc.5` – `0.4.x` | 包用 `engines.dsh: ">=0.2.2-rc.5 <5.0.0-0"` 限定；`0.4.0-rc.1` 已实测加载 |
 | Windows 10/11 + Microsoft Edge | 路径为 `Program Files (x86)\Microsoft\Edge\Application\msedge.exe` |
 | 会话「完全权限」 | 所有 `edge_*` 工具都会检查 |
 | 端口 48231 空闲 | 插件内置桥接监听 `127.0.0.1:48231`，同机只能跑一个 DSH |

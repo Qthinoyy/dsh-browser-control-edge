@@ -43,8 +43,14 @@
 ## 先决条件
 
 1. Windows 10/11 桌面，已安装 Microsoft Edge（`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`）。
-2. DSH 版本 `0.2.2-rc.5`（`engines.dsh`）。
+2. DSH 版本 `0.2.2-rc.5` – `0.4.x`（`engines.dsh: ">=0.2.2-rc.5 <5.0.0-0"`；3.7.6 已在 `0.4.0-rc.1` 实测加载与工具注册）。
 3. 调用工具的会话必须处于 **完全权限（danger-full-access）**；插件会校验，否则直接报错。
+
+## 兼容性（3.7.6）
+
+- **版本区间连续**：`engines.dsh: ">=0.2.2-rc.5 <5.0.0-0"` 覆盖 0.2.2-rc.5、0.3.x 与 0.4.x（含 `0.4.0-rc.1` 等预发布版），拒绝 `5.0.0-0` 及以上；旧版本用户无需降级。
+- **只依赖稳定宿主接口**：`ctx.tools.register`、`ctx.skills.register`、`sandboxPolicy.resolve`、`ctx.effect`、工具 `exec.agent?.session` / `exec.signal`；在 DSH 0.4.0-rc.1 中均保留，未使用 `agentLoop.create`、`tools.definitions`、`ctx.timer`、监听器布尔 `prepend` 等已变更接口。
+- **执行主机路由**：18 个 UIA + 19 个 DOM 工具都声明 `host: "independent"`——Edge 固定在本机，DSH 0.4 起会话选中远端执行主机时仍调用本机 Edge，不会得到 `HOST_UNSUPPORTED`；0.3.x 已支持同一取值，0.2.2 宿主忽略该字段。
 
 ## 焦点策略
 

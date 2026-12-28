@@ -28,6 +28,9 @@ export function registerPageTools(ctx, lifetime) {
   const sandboxPolicy = ctx.sandboxPolicy
   const register = (name, description, parameters, handler, options = {}) => ctx.tools.register({
     name, description, parameters, timeoutMs: options.timeoutMs ?? 40000,
+    // Edge 固定在本机：DSH 0.4+ 给非本机执行主机选中的会话路由工具时，independent 才能继续调用；
+    // 0.3.x 已支持同一取值，0.2.2-rc.5 注册时不校验未知字段，低版本不受影响。
+    host: 'independent',
     output: { schema: { type: 'string' }, render: (_args, value) => render(value) },
     async execute(args, exec) {
       const session = exec.agent?.session

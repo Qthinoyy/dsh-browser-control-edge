@@ -5,11 +5,13 @@
 
 ## 0. 当前状态（2026-12-21）
 
+> 3.7.6 兼容修复已在工作区准备（**待发布**）：`engines.dsh` 放宽为 `>=0.2.2-rc.5 <5.0.0-0`，兼容 DSH `0.4.0-rc.1`，并给 18+19 个工具补 `host: "independent"`。下表的 npm latest / Release / tag 等仍是上一已发布版本 3.7.5；3.7.6 发布后再同步本表与第 8 节。
+
 | 项 | 状态 |
 |---|---|
 | 插件版本 / 扩展版本 | **3.7.5** / **0.7.7**（已重载生效，`edge_dom_ping` 末尾显示 `扩展版本：0.7.7`；其他还没重载的机器要在 `edge://extensions` 点一次「重新加载」） |
 | `plugin_audit` | **44/45（0 阻塞、0 建议）**；唯一加分项 i18n 未做（宿主文案暂只有中文） |
-| `node --test` | **29/29** 通过（含并发回归守卫、eval_file 超时上限与焦点模拟用例） |
+| `node --test` | **33/33** 通过（3.7.6 工作区；新增 `host-compat` 引擎区间 / 注册契约用例） |
 | 本地 git 仓库 | ✅ `main` 干净，已 commit 3.7.5 并打 tag `v3.7.5` |
 | GitHub 仓库 | ✅ <https://github.com/Qthinoyy/dsh-browser-control-edge>（topics：`dsh-plugin`、`browser`、`edge`、`cdp`、`automation`、`windows`） |
 | GitHub Release | ✅ `v3.7.1` / `v3.7.2` / `v3.7.3` / **`v3.7.5`**（资产：版本化 tgz + `SHA256SUMS.txt`） |
@@ -133,7 +135,7 @@ awesome-lint 与站点构建（双语一致性、日期、截图）。绿了之�
 
 ## 7. 上架后仍存在的前置（不是缺陷，要写进详情页）
 
-- 需 Windows + Edge 120+ + DSH 0.2.2-rc.5，调用会话须完全权限。
+- 需 Windows + Edge 120+ + DSH 0.2.2-rc.5 – 0.4.x（`engines.dsh: ">=0.2.2-rc.5 <5.0.0-0"`，`0.4.0-rc.1` 已实测），调用会话须完全权限。
 - **需手动加载随包 Edge 扩展一次**（无浏览器商店渠道）；`edge_dom_ping` 末尾打印的 `扩展版本：0.7.7` 可确认是否生效。
 - `127.0.0.1:48231` 端口需可监听；同一台机器只允许一个 DSH 实例占用。
 

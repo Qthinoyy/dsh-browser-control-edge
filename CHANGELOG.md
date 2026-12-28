@@ -4,6 +4,22 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 3.7.6 — 2026-12-28
+
+兼容 DSH 0.4.0-rc.1（并覆盖 0.4.x 后续版本），同时保留 0.2.2-rc.5 与 0.3.x。
+
+### 兼容
+- **`engines.dsh` 放宽为 `>=0.2.2-rc.5 <5.0.0-0`**：旧区间 `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-0 <0.4.0-0` 会拒绝 0.4.0-rc.1 —— 真实 DSH 0.4.0-rc.1 执行 `dsh plugin add` 时报 `Plugin @ouyangqiusheng/dsh-browser-control-edge@3.7.5 is incompatible with dsh 0.4.0-rc.1`、`nothing was installed`。新区间连续覆盖 0.2.2-rc.5、0.3.x、0.4.x（含 `0.4.0-rc.1` 等预发布版），继续拒绝 `5.0.0-0` 及以上。
+  - 用 profile 里的 `semver@7.8.6` 按 DSH 的 `{ includePrerelease: true }` 规则核对：`0.2.2-rc.5` / `0.2.2` / `0.3.0-rc.1` / `0.3.0` / `0.4.0-rc.1` / `0.4.0` / `4.99.99` 均接受，`0.2.2-rc.4` / `0.2.1` / `5.0.0-0` / `5.0.0` / `6.0.0` 均拒绝；旧区间对 `0.4.0-rc.1` 为 `false`。
+- **工具声明 `host: "independent"`（DSH 0.4 执行主机路由）**：18 个 UIA 与 19 个 DOM 工具都操作本机 Edge，不应随会话的执行主机迁移。0.4 起 `ToolDefinition` 支持 `host`，缺省按「仅本机」处理——会话选中远端执行主机时调用会得到 `HOST_UNSUPPORTED`；声明 `independent` 后仍调用本机 Edge。`0.3.0-rc.1` 已原生支持该取值，`0.2.2-rc.5` 的 `ctx.tools.register` 不校验未知字段，旧宿主不受影响。
+- **其余 DSH API 审计结论：无需改动**。对照 DSH 0.4.0-rc.1 源码与 upgrade guides：`ctx.tools.register`（`ToolDefinition` 的 `output { schema, render }` / `timeoutMs` 仍有效）、`ctx.skills.register`（`source: 'bundled'` + `invocation` + `resourceBase` 仍合法）、`sandboxPolicy.resolve({ session }).mode`、`ctx.effect(fn, label)`、工具 `exec.agent?.session` / `exec.signal` 均保留；未使用 `agentLoop.create`、`tools.definitions`、`ctx.timer`、`ctx.on(..., boolean)` 等已变更接口。
+- **真实隔离宿主验证**：在独立 `DSH_HOME`（不触碰现有 profile）中 `dsh plugin add` 成功并自动启用 bundle；DSH 0.4.0-rc.1 启动后经探针确认注册了 18 个 `edge_*` + 19 个 `edge_dom_*`（合计 65 个工具）、`edge-browser-ops` 技能（bundled、directory 资源基），工具 `host` 为 `independent`、`timeoutMs` / `output.schema` 正常，stderr 为空。
+
+### 文档与测试
+- 新增 `test/host-compat.test.mjs`：`engines.dsh` 版本区间（含预发布语义）、入口 `inject`、UIA 工具注册的 `host` / 超时 / 输出 schema / 完全权限门禁、DOM 注册声明；移除 `host: "independent"` 或收窄区间会直接失败。
+- README / INSTALL / `docs/DETAIL.md` / `docs/PRD-focus.md` / `docs/preview.svg` / PUBLISH 的 DSH 版本口径统一更新为 `0.2.2-rc.5` – `0.4.x`。
+- 测试：`node --test` **33/33** 通过。
+
 ## 3.7.5 — 2026-12-21
 
 多标签并发：修掉 3 个让「多对话 / 多标签同时调插件」失败的问题。

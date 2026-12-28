@@ -111,6 +111,10 @@ export function apply(ctx) {
       // + 附件读取/桥接往返余量；旧值 130000 会把 eval_file(timeoutMs=240000) 在 130s 处拦腰截断，
       // 脚本可能已经在页面里跑了一半，调用方却拿不到任何返回值。
       timeoutMs: 300000,
+      // 本地 Windows Edge 工具不随会话的执行主机迁移。DSH 0.4+ 的 ToolDefinition.host 缺省按
+      // “仅本机”处理，切到远端执行主机的会话会得到 HOST_UNSUPPORTED；independent 让它们照常运行。
+      // 0.3.x 已支持同一取值；0.2.2-rc.5 注册时不校验未知字段，低版本不受影响。
+      host: 'independent',
       output: {
         schema: { type: 'string' },
         render: (_args, value) => [{ type: 'text', text: value }],

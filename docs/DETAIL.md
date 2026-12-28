@@ -115,12 +115,14 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.7，随包分发）
 |---|---|
 | 操作系统 | Windows（UIA 路径依赖 Windows 辅助功能树；DOM 路径同样按 Windows 验收） |
 | 浏览器 | Microsoft Edge 120+（扩展 `minimum_chrome_version: 120`） |
-| DSH | 0.2.2-rc.5 |
+| DSH | 0.2.2-rc.5 – 0.4.x（`engines.dsh: ">=0.2.2-rc.5 <5.0.0-0"`；`0.4.0-rc.1` 已实测） |
 | 端口 | `127.0.0.1:48231` 可监听（同一台机器只允许一个 DSH 实例占用） |
 | 权限 | 调用会话完全权限 |
 | 扩展 | 需在 `edge://extensions` 打开开发者模式，加载随包 `edge-ext` 目录 |
 
 **扩展必须手动加载一次**（浏览器扩展商店目前没有这个包），这是本插件上架后仍存在的前置步骤。加载后扩展随 Edge 启动自动生效；用 `edge_dom_ping` 结尾打印的 `扩展版本：0.7.7` 可判断是否已重载到最新。
+
+DSH 0.4 起工具按执行主机路由：插件只操作**本机** Edge，因此 18 个 UIA 工具与 19 个 DOM 工具都声明 `host: "independent"`，会话切到远端执行主机时仍能调用本机 Edge，而不是报 `HOST_UNSUPPORTED`；0.3.x 已支持同一取值，0.2.2 宿主注册时忽略该字段。
 
 ## 8. 性能基线（2026-12 实测，可作为验收标准）
 
@@ -135,6 +137,7 @@ Edge 扩展 DSH Edge Bridge（MV3，0.7.7，随包分发）
 ## 9. 测试与验收
 
 - `test/`（`node --test`，自动发现）：`smoke.test.mjs` 校验包清单与 `files` 白名单、许可证、版本一致性（插件版本 / 扩展 manifest / description 文案）、模块导出、文档与预览图存在性、零焦点回归（只允许已标注 `ZERO-FOCUS-EXCEPTION` 的两处前台切换）、`#tab:` 定位翻译回归、内网残留守卫与工具计数自检；
+  `host-compat.test.mjs` 校验 `engines.dsh` 覆盖 `0.4.0-rc.1` 且保留 `0.2.2-rc.5`/0.3.x、拒绝 `5.0.0`，入口 `inject` 契约，UIA 工具的 `host: "independent"` / 超时 / 输出 schema / 完全权限门禁，以及 DOM 注册处的 `host` 声明；
   `shot-scope.test.mjs` 在桩 CDP 下校验 crop / fullPage / selector 三路的 clip 与缩放，并校验参数互斥与越界报错；
   `eval-file.test.mjs` 校验 `timeoutMs` 上限（>240000 报错）、首次接触标签下发解冻 + 焦点模拟两步命令（60s 缓存）、写操作超时不自动重发。
 - 手工验收：`edge_dom_ping` 必须列出全部标签页且末尾打印扩展版本；`edge_dom_read` 能读任意页面正文；`edge_dom_batch` 跑一遍点击 + 填写 + 等待；截图落到 `%TEMP%\dsh-shots\` 后用 `read_image` 打开。
